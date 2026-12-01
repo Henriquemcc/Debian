@@ -1,50 +1,50 @@
 #!/bin/bash
 
-# Importing function run_as_root
-source RunAsRoot.bash
+# Importing functions run_as_root, get_os_type, apt_install, kernel_gte and enable_kernel_module
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$script_dir/RunAsRoot.bash"
+source "$script_dir/OsInfo.bash"
+source "$script_dir/AptTools.bash"
+source "$script_dir/KernelTools.bash"
+source "$script_dir/UdisksTools.bash"
 
 # Running as root
-run_as_root
+run_as_root "$@"
 
-# Function that verifies if the system is compatible with ExFat Linux Kernel Module
-function is_kernel_compatible_with_exfat_module() {
+# Minimum kernel version
+exfat_driver_min_kernel="5.7" # mainline "exfat" driver (Samsung)
 
-  # Minimum required version for the module exfat
-  minimal_kernel_version="5.4"
+function is_exfat_available() {
+  local kernel_config_path="/boot/config-$(uname -r)"
 
-  # Get current kernel version (only the version, no suffix)
-  current_kernel_version=$(uname -r | cut -d- -f1)
-
-  # Checking if kernel version is >= 5.15
-  if [ "$(printf '%s\n' "$minimal_kernel_version" "$current_kernel_version" | sort -V | head -n1)" = "$minimal_kernel_version" ]; then
-    kernel_config_path="/boot/config-$(uname -r)"
-
-    # Checking if kernel configuration folder exists
-    if [ -f "$kernel_config_path" ]; then
-
-      # Checking if exfat module is supported
-      if grep -q '^CONFIG_EXFAT_FS=m' "$kernel_config_path"; then
-        echo 1
-
-      else
-        echo 0
-      fi
-    else
-      echo 0
-    fi
-  else
-    echo 0
+  if [ -f "$kernel_config_path" ] && grep -Eq '^CONFIG_EXFAT_FS=[my]' "$kernel_config_path"; then
+    return 0
   fi
+
+  modinfo exfat &>/dev/null
 }
 
-# Creating initialization file
-if [ "$(is_kernel_compatible_with_exfat_module)" == 1 ]; then
-  load_modules_folder="/etc/modules-load.d/"
-  mkdir -p "$load_modules_folder"
-  echo "exfat" > "$load_modules_folder/exfat.conf"
-  modprobe exfat
+function install_fuse_exfat() {
+  case "$(get_os_type)" in
+    debian|ubuntu|linuxmint|pop)
+      apt_install fuse-exfat
+      ;;
+    *)
+      echo "Unsupported distribution for automatic installation. Please install fuse-exfat manually."
+      return 1
+      ;;
+  esac
+}
 
-# Installing fuse-exfat
+if kernel_gte "$exfat_driver_min_kernel" && is_exfat_available; then
+  # Kernel >= 5.4: exfat driver
+  enable_kernel_module exfat
+  set_udisks_exfat_driver "exfat"
+  echo "Using the 'exfat' driver."
 else
-  apt install -y fuse-exfat
+  # Older kernels (or no exfat support): fuse-exfat
+  if install_fuse_exfat; then
+    set_udisks_exfat_driver "exfat-fuse"
+    echo "Using the 'fuse-exfat' driver."
+  fi
 fi
