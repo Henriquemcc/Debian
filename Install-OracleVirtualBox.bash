@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# Importing function run_as_root and apt_install
+# Importing function run_as_root, apt_install and add_origin_unattended_upgrades
 source RunAsRoot.bash
 source AptTools.bash
+source UnattendedUpgradesTools.bash
 
 # Running as root
 run_as_root
@@ -25,3 +26,6 @@ curl -fsSL https://www.virtualbox.org/download/oracle_vbox_2016.asc | gpg --yes 
 
 # Installing VirtualBox
 apt_install virtualbox-7.1
+
+# Adding origin to unattended upgrades to allow automatic updates
+add_origin_unattended_upgrades "Oracle Corporation:$(get_os_version_codename)"

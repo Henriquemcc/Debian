@@ -12,6 +12,16 @@ function get_os_version() {
   fi
 }
 
+# Get the version codename of the operating system
+function get_os_version_codename() {
+  if [ -f $os_release_file ]; then
+      grep "^DISTRIB_CODENAME=" /etc/lsb-release | sed 's/DISTRIB_CODENAME=//; s/"//g'  | awk -F'.' '{print $1}'
+  else
+   echo "Unknown distribution or version."
+   exit 1
+   fi
+}
+
 # Get the type of the operating system
 # Common return values are "ubuntu", "debian", "linuxmint", "pop", "raspbian", "kali", etc.
 function get_os_type() {

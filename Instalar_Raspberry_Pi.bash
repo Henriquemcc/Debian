@@ -44,7 +44,7 @@ function run_as_root() {
   bash ./ConfigurarSystemdResolved.bash
 
   # Configurando o Unattended Upgrades
-  bash ./ConfigurarUnattendedUpgradesRaspberryPi.bash
+  bash ./ConfigurarUnattendedUpgrades.bash
 
   # Configurando o sshd_config
   bash ./ConfigurarSshdConfig.bash
