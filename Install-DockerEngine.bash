@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# Importing function run_as_root and get_os_type
+# Importing function run_as_root, get_os_type and add_origin_unattended_upgrades
 source RunAsRoot.bash
 source OsInfo.bash
+source UnattendedUpgradesTools.bash
 
 # Running as root
 run_as_root
@@ -26,6 +27,9 @@ apt-get update
 
 # Installing Docker Engine
 DEBIAN_FRONTEND=noninteractive apt-get -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# Configuring Unattended Upgrades to automatically update Docker
+add_origin_unattended_upgrades "Docker:$(get_os_version_codename)"
 
 # Enabling Docker
 systemctl enable --now docker containerd.service
