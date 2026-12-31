@@ -13,7 +13,7 @@ run_as_root
 apt_install unattended-upgrades
 
 # Configuring Unattended Upgrades
-add_origin_unattended_upgrades '"${distro_id}:${distro_codename}-updates";'
+add_origin_unattended_upgrades '${distro_id}:${distro_codename}-updates'
 
 # Configuring automatic updates
 {
