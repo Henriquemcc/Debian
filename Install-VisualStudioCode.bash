@@ -1,8 +1,9 @@
 #!/bin/bash
 
-# Importing functions run_as_root and apt_install
+# Importing functions run_as_root, apt_install and add_origin_unattended_upgrades
 source RunAsRoot.bash
 source AptTools.bash
+source UnattendedUpgradesTools.bash
 
 # Running as root
 run_as_root
@@ -32,6 +33,9 @@ if [ "$(command -v apt)" ] || [ "$(command -v apt-get)" ]; then
 
   # Installing Visual Studio Code
   apt_install code
+
+  # Configuring Unattended Upgrades to automatically update Visual Studio Code
+  add_origin_unattended_upgrades 'code stable:stable'
 
 # Installing Visual Studio Code from Snap package
 else
